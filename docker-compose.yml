@@ -1,0 +1,47 @@
+version: '3'
+
+services:
+  webserver1:
+    image: python:3.11-alpine
+    hostname: webserver1
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py
+    command: sh -c "pip install flask && python app.py"
+    networks:
+      - appnet
+    ports:
+      - "8001:80"
+
+  webserver2:
+    image: python:3.11-alpine
+    hostname: webserver2
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py
+    command: sh -c "pip install flask && python app.py"
+    networks:
+      - appnet
+    ports:
+      - "8002:80"
+
+  loadbalancer:
+    image: nginx:alpine
+    hostname: loadbalancer
+    ports:
+      - "8085:80"
+    volumes:
+      - ./loadbalancer/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /empty:/etc/nginx/conf.d
+    depends_on:
+      - webserver1
+      - webserver2
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+
+volumes:
+  empty:
